@@ -5,9 +5,10 @@ import { z } from 'zod';
 import { currentUser } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 import { pushSubscriptions } from '@/lib/db/schema';
+import { isAllowedPushEndpoint } from '@/lib/domain/push-endpoint';
 
 const subSchema = z.object({
-  endpoint: z.url().startsWith('https://').max(1000),
+  endpoint: z.string().max(1000).refine(isAllowedPushEndpoint),
   keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(8).max(100) }),
 });
 
