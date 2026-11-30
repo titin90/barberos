@@ -1,4 +1,4 @@
-import type { BookingStatus } from './booking';
+import type { Outcome } from './booking';
 import { DAY_MS, type MarketplacePolicy } from './policy';
 
 export type ReviewIneligibility =
@@ -8,23 +8,23 @@ export type ReviewIneligibility =
   | 'self_review';
 
 export interface ReviewCandidate {
-  readonly status: BookingStatus;
+  readonly outcome: Outcome;
   readonly endsAt: Date;
   readonly hasReview: boolean;
-  /** El pagador es el barbero (misma cuenta de pago o mismo teléfono). */
-  readonly payerIsBarber: boolean;
+  /** El cliente tiene el mismo teléfono que el barbero. */
+  readonly customerIsBarber: boolean;
 }
 
-/** La regla central: solo reseña quien reservó, pagó en la app y fue atendido. */
+/** La regla central: solo reseña quien reservó en la app y los dos confirmaron la atención. */
 export function reviewEligibility(
   c: ReviewCandidate,
   now: Date,
   policy: MarketplacePolicy,
 ): { ok: true } | { ok: false; reason: ReviewIneligibility } {
-  if (c.payerIsBarber) return { ok: false, reason: 'self_review' };
-  if (c.status !== 'completed') return { ok: false, reason: 'not_completed' };
+  if (c.customerIsBarber) return { ok: false, reason: 'self_review' };
+  if (c.outcome !== 'completed') return { ok: false, reason: 'not_completed' };
   if (c.hasReview) return { ok: false, reason: 'already_reviewed' };
-  if (now.getTime() > c.endsAt.getTime() + policy.reviews.windowDays * DAY_MS) {
+  if (now.getTime() > c.endsAt.getTime() + policy.reviewWindowDays * DAY_MS) {
     return { ok: false, reason: 'window_closed' };
   }
   return { ok: true };
@@ -44,9 +44,8 @@ export interface BarberRating {
 }
 
 /**
- * Una nota por cliente (la más reciente). Así, comprarse reseñas con una cuenta
- * falsa cuesta lo mismo que una sola reseña, y muchas cuentas falsas pagando
- * comisión salen caras.
+ * Una nota por cliente (la más reciente). Diez reseñas de una misma cuenta
+ * falsa valen lo mismo que una; inflarse exige muchos teléfonos verificados.
  */
 export function barberRating(reviews: readonly PublishedReview[]): BarberRating {
   const latest = new Map<string, PublishedReview>();

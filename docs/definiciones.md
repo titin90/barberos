@@ -1,6 +1,6 @@
 # Idea 1 — Definiciones
 
-*Documento vivo — 30 nov 2026. Complementa a [idea-1-marketplace.md](idea-1-marketplace.md).*
+*Documento vivo — 30 nov 2026 (sin pagos en la primera versión). Complementa a [idea-1-marketplace.md](idea-1-marketplace.md).*
 
 Cada decisión tiene uno de tres estados:
 
@@ -8,24 +8,49 @@ Cada decisión tiene uno de tres estados:
 - **Propuesta**: la tomé yo para poder avanzar. El código la deja configurable y cambiarla es barato.
 - **Falta (Tito)**: no se puede cerrar desde el código; hay que hablarla con el socio o con barberos.
 
+## Alcance actual: sin pagos (decidido el 30-11-2026)
+
+La primera versión **no cobra nada**: el cliente reserva, el barbero y el cliente confirman cada uno que hubo atención, y recién ahí se puede dejar la reseña. Pasarela, comisión, boletas y beneficios en plata quedan para una segunda etapa (las secciones 5 a 10 quedan como referencia).
+
+La regla central se mantiene, adaptada: **solo reseña quien reservó por la app y tiene la atención confirmada por los dos lados**.
+
 ## Resumen
 
 | # | Tema | Estado | Valor actual |
 |---|---|---|---|
-| 1 | Reseña solo con reserva pagada en la app | Cerrada | — |
+| 1 | Reseña solo con reserva en la app y atención confirmada por ambos | Cerrada | — |
 | 2 | Certificación curada por el socio | Cerrada (el criterio está propuesto) | Rúbrica abajo |
-| 3 | Contador de reseñas liviano | Cerrada (los montos están propuestos) | Crédito; se consume hasta el monto de la comisión |
+| 3 | Contador de reseñas | Pospuesto | Su beneficio era en plata |
 | 4 | Stack | Propuesta | El mismo de loyalty |
-| 5 | Pasarela y flujo del dinero | Propuesta | Mercado Pago marketplace (split) |
-| 6 | Comisión | Propuesta / **Falta (Tito)** | 10% en la primera visita, 3% en las recurrentes |
-| 7 | Cuándo se cobra | Propuesta | 100% al reservar |
-| 8 | Cancelación y no-show | Propuesta | Tabla abajo |
-| 9 | Quién financia el beneficio de reseñas | **Falta (Tito)** | Propuesto: la plataforma, desde la comisión |
-| 10 | Boletas / SII | Propuesta (validar con contador) | Cada uno documenta lo suyo |
+| 5-10 | Pagos, comisión, boletas, beneficio | **Pospuesto** | — |
+| 8b | Cancelación, confirmación y faltas | Propuesta | Sección 8b |
 | 11 | Antifraude de reseñas | Propuesta | Reglas abajo |
 | 12 | Trato con el barbero-socio | **Falta (Tito)** | — |
 | 13 | Nombre de marca e identidad | **Falta (Tito)** | — |
 | 14 | Alcance geográfico del piloto | **Falta (Tito)** | Propuesto: Santiago |
+
+## 8b. Reserva sin pago — propuesta
+
+**Cancelar:** ambos pueden cancelar hasta la hora de la cita. Si el cliente cancela con menos de 24 h de anticipación, cuenta como falta suya. Si cancela el barbero, cuenta como falta del barbero.
+
+**Confirmar:** desde la hora de la cita, cada uno marca una sola vez (no se puede corregir después de ver la marca del otro):
+
+- el barbero, dentro de las 48 h siguientes al término: "vino" o "no vino";
+- el cliente, dentro de los 7 días siguientes: "me atendió" o "no me atendió".
+
+| Barbero | Cliente | Resultado | Reseña | Falta |
+|---|---|---|---|---|
+| Vino | Me atendió | Completada | Sí | — |
+| Vino | No me atendió | En disputa | No | — (queda para revisión) |
+| No vino | Me atendió | En disputa | No | — |
+| No vino | No me atendió, o no marca | No-show | No | Cliente |
+| No marca | No me atendió | Barbero ausente | No | Barbero |
+| Vino | No marca | Sin confirmar | No | — |
+| No marca | No marca | Sin marcar | No | — |
+
+En la app, la confirmación del cliente y la reseña son el mismo paso: "¿Te atendió Juan? Sí → deja tu reseña". La reseña se habilita cuando confirma también el barbero.
+
+**Faltas:** 3 en 90 días. Al barbero le bajan el ranking y le quitan el sello; al cliente, propuesto: deja de poder reservar por 30 días.
 
 ## 4. Stack — propuesta
 
@@ -95,11 +120,11 @@ Con el split, la venta del corte es del barbero: él emite su boleta (o boleta d
 
 ## 11. Antifraude de reseñas — propuesta
 
-El riesgo nuevo de "reseña solo si pagaste" es que comprar reseñas se vuelve barato: un barbero se reserva a sí mismo con una cuenta falsa y paga solo la comisión.
+Sin pago, inflarse es gratis: un barbero crea cuentas falsas, se reserva y confirma él mismo. Las defensas:
 
-- Una reseña por reserva, dentro de los 14 días posteriores a la cita.
-- La reserva tiene que estar `completed` (no cancelada, no no-show, no en disputa).
-- El pagador no puede ser el barbero (se compara la cuenta de Mercado Pago del pagador y el teléfono).
+- **Teléfono verificado** (código por SMS o WhatsApp) para reservar. Es el costo real de cada cuenta falsa.
+- Una reseña por reserva, dentro de los 14 días posteriores a la cita, solo con resultado `completed`.
+- El cliente no puede tener el mismo teléfono que el barbero.
 - **En el ranking pesa más la variedad que el volumen**: la puntuación promedia **una nota por cliente** (la última), no una por reserva. Diez reseñas del mismo cliente valen lo mismo que una.
 - Se muestran ambos números: "4,8 · 37 clientes".
 

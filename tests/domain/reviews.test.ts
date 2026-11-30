@@ -3,15 +3,15 @@ import { barberRating, reviewEligibility, type ReviewCandidate } from '@/lib/dom
 import { DAY_MS, DEFAULT_POLICY as P } from '@/lib/domain/policy';
 
 const END = new Date('2026-12-10T16:00:00Z');
-const base: ReviewCandidate = { status: 'completed', endsAt: END, hasReview: false, payerIsBarber: false };
+const base: ReviewCandidate = { outcome: 'completed', endsAt: END, hasReview: false, customerIsBarber: false };
 const after = (days: number) => new Date(END.getTime() + days * DAY_MS);
 
 describe('reviewEligibility', () => {
-  it('reserva completada y pagada: puede reseñar', () =>
+  it('cita confirmada por los dos: puede reseñar', () =>
     expect(reviewEligibility(base, after(1), P)).toEqual({ ok: true }));
-  it.each(['pending_payment', 'confirmed', 'cancelled_by_customer', 'cancelled_by_barber', 'no_show', 'disputed', 'expired'] as const)(
-    '%s no habilita reseña', (status) =>
-      expect(reviewEligibility({ ...base, status }, after(1), P)).toEqual({ ok: false, reason: 'not_completed' }));
+  it.each(['pending', 'cancelled_by_customer', 'cancelled_by_barber', 'no_show', 'barber_absent', 'disputed', 'unconfirmed', 'unmarked'] as const)(
+    '%s no habilita reseña', (outcome) =>
+      expect(reviewEligibility({ ...base, outcome }, after(1), P)).toEqual({ ok: false, reason: 'not_completed' }));
   it('una sola por reserva', () =>
     expect(reviewEligibility({ ...base, hasReview: true }, after(1), P)).toEqual({ ok: false, reason: 'already_reviewed' }));
   it('vence a los 14 días', () => {
@@ -19,7 +19,7 @@ describe('reviewEligibility', () => {
     expect(reviewEligibility(base, after(14.01), P)).toEqual({ ok: false, reason: 'window_closed' });
   });
   it('el barbero no se reseña a sí mismo', () =>
-    expect(reviewEligibility({ ...base, payerIsBarber: true }, after(1), P)).toEqual({ ok: false, reason: 'self_review' }));
+    expect(reviewEligibility({ ...base, customerIsBarber: true }, after(1), P)).toEqual({ ok: false, reason: 'self_review' }));
 });
 
 describe('barberRating', () => {
