@@ -3,14 +3,37 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --project domain"
+    "lint": "eslint .",
+    "test": "vitest run --project domain",
+    "test:integration": "DATABASE_URL=${TEST_DATABASE_URL:-postgresql://tito@127.0.0.1:5432/barberos_test} vitest run --project integration",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "icons": "tsx scripts/icons.mts"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.2.18",
+    "next": "^16.4.6",
+    "postgres": "^3.4.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.2"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "playwright-core": "^1.65.1",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.0.0"
   }

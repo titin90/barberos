@@ -50,7 +50,29 @@ La regla central se mantiene, adaptada: **solo reseña quien reservó por la app
 
 En la app, la confirmación del cliente y la reseña son el mismo paso: "¿Te atendió Juan? Sí → deja tu reseña". La reseña se habilita cuando confirma también el barbero.
 
-**Faltas:** 3 en 90 días. Al barbero le bajan el ranking y le quitan el sello; al cliente, propuesto: deja de poder reservar por 30 días.
+**Faltas:** 3 en 90 días. Al barbero le bajan el ranking y le quitan el sello; el cliente no puede reservar hasta que tenga menos de 3 en la ventana.
+
+## Decisiones tomadas al construir la primera versión (30-11-2026)
+
+Todas son propuestas: se cambian sin drama.
+
+| Tema | Decisión |
+|---|---|
+| Formato | PWA (sitio web instalable), no app de tienda |
+| Nombre provisorio | **Filo** (el filo de la navaja). Falta el definitivo |
+| Identidad | Verde botella, papel frío, latón para el sello, rojo del poste para avisos y el ticket |
+| Entrar | Celular + código de 6 dígitos, sin contraseña. Máximo 5 códigos por hora y 5 intentos por código |
+| Envío del código | **Pendiente**: hoy solo se muestra en pantalla fuera de producción |
+| Horas | Cada 15 minutos, mínimo 1 hora de anticipación, hasta 30 días hacia adelante |
+| Horario del barbero | Hasta 2 tramos por día + bloqueos puntuales (día completo o rango) |
+| Reservas por cliente | Máximo 3 horas futuras a la vez |
+| Publicar perfil | Exige al menos 1 servicio, horario y 3 fotos |
+| Postular al sello | 12 fotos; si lo rechazan, 60 días para volver a postular |
+| Fotos | Máximo 30 por barbero; se achican en el teléfono antes de subir |
+| Precio | Opcional y solo referencial ("se paga en el local") |
+| Reseñas públicas | Solo el primer nombre del cliente |
+| Disputas | Se listan en el panel de revisión; no generan reseña ni falta |
+| Directorio | Primero sin faltas, después certificados, después nota y número de clientes |
 
 ## 4. Stack — propuesta
 
