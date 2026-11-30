@@ -9,7 +9,10 @@ export function safeNext(next: unknown, fallback = '/'): string {
   if (typeof next !== 'string' || !next.startsWith('/') || /[\\\x00-\x1f]/.test(next)) return fallback;
   try {
     const u = new URL(next, BASE);
-    return u.origin === BASE ? u.pathname + u.search + u.hash : fallback;
+    if (u.origin !== BASE) return fallback;
+    // Se valida lo que se devuelve: "/.//evil.com" se normaliza a "//evil.com".
+    const out = u.pathname + u.search + u.hash;
+    return out.startsWith('/') && !out.startsWith('//') && !out.startsWith('/\\') ? out : fallback;
   } catch {
     return fallback;
   }
