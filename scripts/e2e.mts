@@ -21,12 +21,11 @@ function check(cond: unknown, msg: string) {
 }
 
 async function login(page: Page, phone: string, name?: string) {
-  await page.getByLabel('Tu celular').fill(phone);
-  await page.getByRole('button', { name: 'Enviar código' }).click();
-  const code = (await page.locator('.notice-dev strong').textContent({ timeout: 10_000 }))?.trim() ?? '';
-  await page.getByLabel(/Código enviado/).fill(code);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL((u) => u.pathname !== '/login');
+  await page.getByRole('button', { name: 'Entrar con WhatsApp' }).click();
+  await page.locator('.login-code strong').waitFor();
+  await page.getByLabel('Celular').fill(phone);
+  await page.getByRole('button', { name: 'Simular envío' }).click();
+  await page.waitForURL((u) => u.pathname !== '/login', { timeout: 15_000 });
   if (page.url().includes('/login/name')) {
     await page.getByLabel('Nombre y apellido').fill(name ?? 'Cliente Nuevo');
     await page.getByRole('button', { name: 'Continuar' }).click();
@@ -72,6 +71,16 @@ try {
   await page.goto(`${BASE}/bookings`);
   await shot(page, 'mis-horas');
 
+  // Una hora a la vez: con una reservada no puede tomar otra.
+  await page.goto(`${BASE}/b/don-lalo`);
+  await page.getByRole('link', { name: 'Reservar' }).first().click();
+  await page.waitForURL(/\/book/);
+  check(await page.getByText(/Ya tienes una hora con Nico Fades/).isVisible(), 'avisa que ya tiene una hora');
+  await page.locator('.slot').first().click();
+  await page.getByRole('button', { name: 'Reservar esta hora' }).click();
+  await page.getByText(/Puedes tener una a la vez/).waitFor();
+  check(true, 'no deja reservar una segunda hora');
+
   // 3. No se puede tomar la misma hora dos veces: otro cliente ve una hora menos
   // (lo cubre la restricción EXCLUDE de la base; aquí se verifica que la hora tomada desaparece)
 
@@ -100,6 +109,12 @@ try {
   await page.getByRole('button', { name: 'Vino', exact: true }).first().click();
   await page.getByRole('heading', { name: '¿Vinieron?' }).waitFor({ state: 'detached' });
   check(true, 'el barbero marca asistencia');
+  await page.goto(`${BASE}/barber/hours`);
+  await page.getByLabel('Tus horas parten cada').selectOption('20');
+  await page.getByLabel('Descanso entre clientes').selectOption('10');
+  await page.getByRole('button', { name: 'Guardar bloques' }).click();
+  await page.getByText(/Bloques guardados/).waitFor();
+  check(true, 'el barbero configura bloques y descanso');
   for (const path of ['services', 'hours', 'portfolio', 'certification']) {
     await page.goto(`${BASE}/barber/${path}`);
     await shot(page, `panel-${path}`);
@@ -132,6 +147,7 @@ try {
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.waitForURL(/\/barber\/services$/);
   await page.getByLabel('Nombre').fill('Corte');
+  await page.getByLabel('Precio').fill('10000');
   await page.getByRole('button', { name: 'Agregar servicio' }).click();
   await page.getByText('Servicio agregado.').waitFor();
   check(true, 'un barbero nuevo crea perfil y servicio');

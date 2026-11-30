@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { currentUser, safeNext } from '@/lib/auth/session';
+import { canSimulate } from '@/lib/auth/whatsapp-login';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Entrar' };
@@ -14,9 +15,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="page stack-l">
       <div className="stack">
         <h1>Entrar</h1>
-        <p className="lead">Con tu celular. Sin contraseñas.</p>
+        <p className="lead">Con tu WhatsApp. Sin contraseñas.</p>
       </div>
-      <LoginForm next={next} />
+      <LoginForm next={next} simulate={canSimulate()} />
     </main>
   );
 }

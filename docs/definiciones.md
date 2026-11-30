@@ -59,17 +59,18 @@ Todas son propuestas: se cambian sin drama.
 | Tema | Decisión |
 |---|---|
 | Formato | PWA (sitio web instalable), no app de tienda |
-| Nombre provisorio | **Filo** (el filo de la navaja). Falta el definitivo |
+| Nombre provisorio | **Filo** (el filo de la navaja). El definitivo y el dominio, más adelante |
+| Publicación | Más adelante. Al principio, costo casi cero |
 | Identidad | Verde botella, papel frío, latón para el sello, rojo del poste para avisos y el ticket |
-| Entrar | Celular + código de 6 dígitos, sin contraseña. Máximo 5 códigos por hora y 5 intentos por código |
-| Envío del código | **Pendiente**: hoy solo se muestra en pantalla fuera de producción |
-| Horas | Cada 15 minutos, mínimo 1 hora de anticipación, hasta 30 días hacia adelante |
+| Entrar | **WhatsApp al revés** (decidido con Tito, sin costo): el cliente nos envía un mensaje con un código de 6 caracteres y el remitente queda como su teléfono verificado. Recibir mensajes no se cobra y no respondemos. Necesita un número de WhatsApp Business conectado a Meta |
+| Avisos | **Push del navegador** (gratis): recordatorio 3 h antes, "¿te atendieron?" 15 min después del término, y al barbero: reserva nueva, cancelación y "¿vino?". En iPhone solo con la app agregada a inicio |
+| Horas | **Cada barbero elige** cada cuánto parten (5 a 60 min, por defecto 20) y un descanso opcional entre clientes (0 a 60 min). El servicio ocupa su duración: con pasos de 20, un corte de 40 a las 17:20 ocupa 17:20 y 17:40. Mínimo 1 hora de anticipación, hasta 30 días |
 | Horario del barbero | Hasta 2 tramos por día + bloqueos puntuales (día completo o rango) |
-| Reservas por cliente | Máximo 3 horas futuras a la vez |
+| Reservas por cliente | **Una sola hora futura a la vez**, con cualquier barbero (decidido con Tito) |
 | Publicar perfil | Exige al menos 1 servicio, horario y 3 fotos |
 | Postular al sello | 12 fotos; si lo rechazan, 60 días para volver a postular |
 | Fotos | Máximo 30 por barbero; se achican en el teléfono antes de subir |
-| Precio | Opcional y solo referencial ("se paga en el local") |
+| Precio | **Obligatorio y siempre público**; se paga en el local (decidido con Tito) |
 | Reseñas públicas | Solo el primer nombre del cliente |
 | Disputas | Se listan en el panel de revisión; no generan reseña ni falta |
 | Directorio | Primero sin faltas, después certificados, después nota y número de clientes |

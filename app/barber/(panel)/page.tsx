@@ -11,6 +11,7 @@ import { addDays, localDate, zonedToUtc } from '@/lib/domain/time';
 import { fmtDay, fmtTime } from '@/app/_components/format';
 import { ActionForm, Submit } from '@/app/_components/form';
 import { OutcomeBadge } from '@/app/_components/outcome-badge';
+import { PushToggle } from '@/app/_components/push-toggle';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Mi agenda' };
@@ -61,6 +62,8 @@ export default async function AgendaPage() {
           </ActionForm>
         </section>
       )}
+
+      {barber.published && <PushToggle audience="barber" />}
 
       {pending.length > 0 && (
         <section className="stack">

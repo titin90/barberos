@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireBarber, requireUser, safeNext } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
@@ -11,7 +11,8 @@ import { apply, type ActionError, type BookingAction } from '@/lib/domain/bookin
 import { DEFAULT_POLICY } from '@/lib/domain/policy';
 import { reviewEligibility } from '@/lib/domain/reviews';
 import { localDate, MINUTE_MS } from '@/lib/domain/time';
-import { customerStrikes, MAX_UPCOMING_PER_CUSTOMER, serviceOf, slotsFor, upcomingCount } from '@/lib/data/bookings';
+import { customerStrikes, serviceOf, slotsFor, upcomingBooking } from '@/lib/data/bookings';
+import { notifyBookingCreated, notifyCancelled } from '@/lib/notify/events';
 import { outcomeOf, toDomain } from '@/lib/data/outcomes';
 import { firstError, formObject, pgCode, type FormState } from './form';
 
@@ -42,29 +43,39 @@ export async function createBookingAction(_prev: FormState, fd: FormData): Promi
   if (strikes.penalized) {
     return { error: 'Tienes 3 faltas en los últimos 90 días (no llegar o cancelar tarde). Podrás reservar cuando bajen.' };
   }
-  if ((await upcomingCount(user.id)) >= MAX_UPCOMING_PER_CUSTOMER) {
-    return { error: `Puedes tener hasta ${MAX_UPCOMING_PER_CUSTOMER} horas reservadas a la vez.` };
-  }
+  const current = await upcomingBooking(user.id);
+  if (current) return { error: `Ya tienes una hora reservada con ${current.barberName}. Puedes tener una a la vez: cancélala o espera a que pase.` };
 
   const service = await serviceOf(barberId, serviceId);
   if (!service) return { error: 'Ese servicio ya no está disponible.' };
 
   // La hora tiene que salir de la agenda real: no se acepta cualquier instante que llegue del formulario.
   const startsAt = new Date(parsed.data.startsAt);
-  const slots = await slotsFor(barberId, service.durationMin, localDate(startsAt));
+  const slots = await slotsFor(barber, service.durationMin, localDate(startsAt));
   if (!slots.some((s) => s.getTime() === startsAt.getTime())) return { error: 'Esa hora ya no está disponible. Elige otra.' };
 
   let id: string;
   try {
-    const [row] = await db.insert(bookings).values({
-      barberId, customerId: user.id, serviceId, serviceName: service.name,
-      startsAt, endsAt: new Date(startsAt.getTime() + service.durationMin * MINUTE_MS),
-    }).returning({ id: bookings.id });
-    id = row!.id;
+    const created = await db.transaction(async (tx) => {
+      // Bloquea la fila del cliente: dos pestañas reservando a la vez no pueden saltarse el tope de una hora.
+      await tx.execute(sql`SELECT 1 FROM users WHERE id = ${user.id} FOR UPDATE`);
+      const [other] = await tx.select({ id: bookings.id }).from(bookings)
+        .where(and(eq(bookings.customerId, user.id), eq(bookings.status, 'booked'), gt(bookings.startsAt, new Date())))
+        .limit(1);
+      if (other) return null;
+      const [row] = await tx.insert(bookings).values({
+        barberId, customerId: user.id, serviceId, serviceName: service.name,
+        startsAt, endsAt: new Date(startsAt.getTime() + service.durationMin * MINUTE_MS),
+      }).returning({ id: bookings.id });
+      return row!.id;
+    });
+    if (!created) return { error: 'Ya tienes una hora reservada. Puedes tener una a la vez.' };
+    id = created;
   } catch (e) {
     if (pgCode(e) === '23P01') return { error: 'Alguien tomó esa hora recién. Elige otra.' };
     throw e;
   }
+  await notifyBookingCreated(id);
   revalidatePath('/bookings');
   redirect(`/bookings/${id}?new=1`);
 }
@@ -95,6 +106,7 @@ export async function customerCancelAction(_prev: FormState, fd: FormData): Prom
   await db.update(bookings)
     .set({ status: 'cancelled_by_customer', cancelledLate: next.booking.cancelledLate, cancelledAt: new Date() })
     .where(and(eq(bookings.id, row.id), eq(bookings.status, 'booked')));
+  await notifyCancelled(row.id, 'customer');
   revalidatePath(`/bookings/${row.id}`);
   return { ok: next.booking.cancelledLate ? 'Reserva cancelada. Como faltaban menos de 24 horas, cuenta como cancelación tardía.' : 'Reserva cancelada.' };
 }
@@ -188,6 +200,7 @@ export async function barberCancelAction(_prev: FormState, fd: FormData): Promis
   await db.update(bookings)
     .set({ status: 'cancelled_by_barber', cancelledAt: new Date() })
     .where(and(eq(bookings.id, row.id), eq(bookings.status, 'booked')));
+  await notifyCancelled(row.id, 'barber');
   revalidatePath('/barber');
-  return { ok: 'Reserva cancelada. Cuenta como falta tuya.' };
+  return { ok: 'Reserva cancelada. Le avisamos al cliente. Cuenta como falta tuya.' };
 }

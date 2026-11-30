@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-export type FormState = { readonly error?: string; readonly ok?: string; readonly devCode?: string; readonly step?: string; readonly phone?: string } | null;
+export type FormState = { readonly error?: string; readonly ok?: string } | null;
 
 export function firstError(error: z.ZodError): string {
   return error.issues[0]?.message ?? 'Revisa los datos.';

@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/auth/session';
 import { customerBookings } from '@/lib/data/bookings';
 import { fmtDay, fmtTime } from '@/app/_components/format';
 import { OutcomeBadge } from '@/app/_components/outcome-badge';
+import { PushToggle } from '@/app/_components/push-toggle';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Mis horas' };
@@ -33,6 +34,7 @@ export default async function BookingsPage() {
   return (
     <main className="page stack-l">
       <h1>Mis horas</h1>
+      <PushToggle audience="customer" />
 
       {toConfirm.length > 0 && (
         <section className="stack">

@@ -7,7 +7,10 @@ import { availableSlots } from '@/lib/domain/slots';
 import { addDays, weekdayOf, zonedToUtc } from '@/lib/domain/time';
 import { outcomeOf, strikesFor } from './outcomes';
 
-export async function slotsFor(barberId: string, durationMin: number, date: string, now = new Date()): Promise<Date[]> {
+export interface SlotSettings { readonly id: string; readonly slotStepMin: number; readonly bufferMin: number }
+
+export async function slotsFor(barber: SlotSettings, durationMin: number, date: string, now = new Date()): Promise<Date[]> {
+  const barberId = barber.id;
   const dayStart = zonedToUtc(date, 0);
   const dayEnd = zonedToUtc(addDays(date, 1), 0);
   const [rules, booked, off] = await Promise.all([
@@ -17,7 +20,10 @@ export async function slotsFor(barberId: string, durationMin: number, date: stri
     db.select({ start: timeOff.startsAt, end: timeOff.endsAt }).from(timeOff)
       .where(and(eq(timeOff.barberId, barberId), lt(timeOff.startsAt, dayEnd), gt(timeOff.endsAt, dayStart))),
   ]);
-  return availableSlots({ date, weekday: weekdayOf(date), rules, durationMin, busy: [...booked, ...off], now });
+  return availableSlots({
+    date, weekday: weekdayOf(date), rules, durationMin,
+    stepMin: barber.slotStepMin, bufferMin: barber.bufferMin, booked, blocked: off, now,
+  });
 }
 
 /** Días del horizonte que tienen al menos un tramo de atención. */
@@ -32,12 +38,15 @@ export async function customerStrikes(userId: string) {
   return strikesFor(rows, 'customer');
 }
 
-export const MAX_UPCOMING_PER_CUSTOMER = 3;
-
-export async function upcomingCount(userId: string, now = new Date()): Promise<number> {
-  const rows = await db.select({ id: bookings.id }).from(bookings)
-    .where(and(eq(bookings.customerId, userId), eq(bookings.status, 'booked'), gt(bookings.startsAt, now)));
-  return rows.length;
+/** Un cliente tiene una sola hora futura a la vez, con cualquier barbero. */
+export async function upcomingBooking(userId: string, now = new Date()) {
+  const [row] = await db
+    .select({ id: bookings.id, startsAt: bookings.startsAt, barberName: barbers.displayName })
+    .from(bookings)
+    .innerJoin(barbers, eq(barbers.id, bookings.barberId))
+    .where(and(eq(bookings.customerId, userId), eq(bookings.status, 'booked'), gt(bookings.startsAt, now)))
+    .limit(1);
+  return row ?? null;
 }
 
 export async function customerBookings(userId: string) {

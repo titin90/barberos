@@ -61,14 +61,14 @@ export default async function BarberPage({ params }: Props) {
               <div key={s.id} className="service-row">
                 <div>
                   <strong>{s.name}</strong>
-                  <p className="small muted">{fmtDuration(s.durationMin)}{s.priceClp !== null && `, ${fmtClp(s.priceClp)}`}</p>
+                  <p className="small muted">{fmtDuration(s.durationMin)}, {fmtClp(s.priceClp)}</p>
                 </div>
                 {canBook && <Link className="btn btn-small" href={`/b/${barber.slug}/book?service=${s.id}`}>Reservar</Link>}
               </div>
             ))}
           </div>
         )}
-        <p className="small muted">El precio es referencial y se paga en el local.</p>
+        <p className="small muted">Se paga en el local.</p>
       </section>
 
       <section className="stack">

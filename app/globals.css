@@ -214,3 +214,15 @@ input:user-invalid { border-color: var(--pole); }
 .seg span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-s); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 700; cursor: pointer; }
 .seg input:checked + span { background: var(--ink); color: #fff; }
 .seg input:focus-visible + span { outline: 3px solid var(--bottle); outline-offset: 2px; }
+
+/* Login por WhatsApp */
+.btn-whatsapp { background: var(--bottle); }
+.login-code { display: grid; gap: var(--space-1); justify-items: start; padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-m); }
+.login-code strong { font-size: 2.5rem; font-stretch: 125%; font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.dot-wait { width: 10px; height: 10px; border-radius: 50%; background: var(--bottle); animation: wait 1.2s ease-in-out infinite; }
+@keyframes wait { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dot-wait { animation: none; } }
+
+/* Avisos */
+.push-card { display: grid; gap: var(--space-2); }
+.push-card .row { justify-content: space-between; }

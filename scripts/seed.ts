@@ -41,7 +41,7 @@ const CUSTOMERS = ['Matías Rojas', 'Benjamín Soto', 'Vicente Muñoz', 'Martín
 const COMMENTS = ['Impecable el degradado, muy puntual.', 'Buena conversa y el corte quedó tal cual lo pedí.', 'Volvería, aunque me hizo esperar 10 minutos.', 'El mejor perfilado de barba que me han hecho.', '', 'Muy prolijo con la nuca.', 'Precio justo y buen trato.'];
 
 await sql.begin(async (tx) => {
-  await tx`TRUNCATE reviews, bookings, certification_applications, portfolio_items, time_off, availability_rules, services, barbers, otp_codes, users CASCADE`;
+  await tx`TRUNCATE notifications_sent, push_subscriptions, login_requests, reviews, bookings, certification_applications, portfolio_items, time_off, availability_rules, services, barbers, users CASCADE`;
 });
 
 const [admin] = await sql<{ id: string }[]>`INSERT INTO users (phone_e164, name) VALUES ('+56911111111', 'Socio Revisor') RETURNING id`;
@@ -64,7 +64,7 @@ for (const b of BARBERS) {
 
   const svc = await sql<{ id: string; name: string; duration_min: number }[]>`
     INSERT INTO services (barber_id, name, duration_min, price_clp) VALUES
-      (${bid}, 'Corte', 45, 12000), (${bid}, 'Corte + barba', 60, 16000), (${bid}, 'Perfilado de barba', 30, 7000)
+      (${bid}, 'Corte', 40, 12000), (${bid}, 'Corte + barba', 60, 16000), (${bid}, 'Perfilado de barba', 30, 7000)
     RETURNING id, name, duration_min`;
   for (const wd of [1, 2, 3, 4, 5, 6]) {
     await sql`INSERT INTO availability_rules (barber_id, weekday, start_min, end_min) VALUES (${bid}, ${wd}, 600, 840), (${bid}, ${wd}, 900, ${wd === 6 ? 1080 : 1200})`;
@@ -94,12 +94,13 @@ for (const b of BARBERS) {
   }
 
   // Próximas horas para que la agenda no esté vacía.
-  for (let i = 0; i < 3; i++) {
+  // Una hora futura por cliente, como exige la app: clientes 1 a 8, dos por barbero.
+  for (let i = 0; i < 2; i++) {
     const day = addDays(today, i + 1);
     const start = zonedToUtc(day, 660 + i * 60);
     const s = svc[0]!;
     await sql`INSERT INTO bookings (barber_id, customer_id, service_id, service_name, starts_at, ends_at)
-      VALUES (${bid}, ${customers[(i + 3) % customers.length]!}, ${s.id}, ${s.name}, ${start}, ${new Date(start.getTime() + s.duration_min * 60_000)})`;
+      VALUES (${bid}, ${customers[1 + (phone - 1) * 2 + i]!}, ${s.id}, ${s.name}, ${start}, ${new Date(start.getTime() + s.duration_min * 60_000)})`;
   }
 
   if (b.slug === 'nico-fades') {

@@ -9,7 +9,7 @@ import { ActionForm, Submit } from '@/app/_components/form';
 
 export const metadata: Metadata = { title: 'Servicios' };
 
-const DURATIONS = [15, 20, 30, 40, 45, 60, 75, 90, 120];
+const DURATIONS = [15, 20, 30, 40, 45, 60, 75, 80, 90, 120, 150, 180];
 
 export default async function ServicesPage() {
   const { barber } = await requireBarber('/barber/services');
@@ -20,14 +20,14 @@ export default async function ServicesPage() {
       <h1 style={{ fontSize: 'var(--text-xl)' }}>Servicios</h1>
 
       {list.length === 0 ? (
-        <p className="muted">Agrega lo que ofreces. La duración define qué horas se pueden reservar.</p>
+        <p className="muted">Agrega lo que ofreces, con su precio. La duración define cuántos bloques de tu agenda ocupa.</p>
       ) : (
         <div className="panel divided" style={{ paddingBlock: 0 }}>
           {list.map((s) => (
             <div key={s.id} className="service-row">
               <div>
                 <strong>{s.name}</strong>
-                <p className="small muted">{fmtDuration(s.durationMin)}{s.priceClp !== null && `, ${fmtClp(s.priceClp)}`}</p>
+                <p className="small muted">{fmtDuration(s.durationMin)}, {fmtClp(s.priceClp)}</p>
               </div>
               <form action={removeServiceAction}>
                 <input type="hidden" name="serviceId" value={s.id} />
@@ -48,16 +48,16 @@ export default async function ServicesPage() {
           <div className="row" style={{ alignItems: 'flex-start' }}>
             <div className="field" style={{ flex: 1 }}>
               <label htmlFor="durationMin">Duración</label>
-              <select id="durationMin" name="durationMin" defaultValue="45">
+              <select id="durationMin" name="durationMin" defaultValue="40">
                 {DURATIONS.map((d) => <option key={d} value={d}>{fmtDuration(d)}</option>)}
               </select>
             </div>
             <div className="field" style={{ flex: 1 }}>
-              <label htmlFor="priceClp">Precio (opcional)</label>
-              <input id="priceClp" name="priceClp" inputMode="numeric" placeholder="12000" />
+              <label htmlFor="priceClp">Precio</label>
+              <input id="priceClp" name="priceClp" inputMode="numeric" placeholder="12000" required pattern="[0-9.$ ]+" />
             </div>
           </div>
-          <p className="small muted">El precio es referencial: el cliente te paga en el local.</p>
+          <p className="small muted">El precio se muestra en tu perfil. El cliente te paga en el local.</p>
           <Submit className="btn btn-block">Agregar servicio</Submit>
         </ActionForm>
       </section>

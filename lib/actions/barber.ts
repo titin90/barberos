@@ -8,7 +8,7 @@ import { requireBarber, requireUser } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 import { availabilityRules, barbers, certificationApplications, portfolioItems, services, timeOff } from '@/lib/db/schema';
 import { canApply } from '@/lib/domain/certification';
-import { rulesOverlap, type Rule } from '@/lib/domain/slots';
+import { MAX_BUFFER_MIN, rulesOverlap, SLOT_STEPS, type Rule } from '@/lib/domain/slots';
 import { isValidSlug, slugify } from '@/lib/domain/slug';
 import { hhmmToMinutes, parseDate, zonedToUtc } from '@/lib/domain/time';
 import { MIN_PHOTOS_TO_PUBLISH, publishChecklist } from '@/lib/data/barbers';
@@ -70,7 +70,7 @@ export async function setPublishedAction(_prev: FormState, fd: FormData): Promis
 const serviceSchema = z.object({
   name: z.string().trim().min(2, 'Ponle nombre al servicio.').max(60),
   durationMin: z.coerce.number().int().min(15, 'Mínimo 15 minutos.').max(240, 'Máximo 4 horas.').multipleOf(5, 'Usa múltiplos de 5 minutos.'),
-  priceClp: z.preprocess((v) => (v === '' || v === undefined ? null : String(v).replace(/\D/g, '')), z.coerce.number().int().min(0).max(1_000_000).nullable()),
+  priceClp: z.preprocess((v) => String(v ?? '').replace(/\D/g, ''), z.coerce.number({ error: 'Pon el precio del servicio.' }).int().min(1, 'Pon el precio del servicio.').max(1_000_000, 'Revisa el precio.')),
 });
 
 export async function addServiceAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -185,4 +185,18 @@ export async function applyCertificationAction(_prev: FormState): Promise<FormSt
   }
   revalidatePath('/barber/certification');
   return { ok: 'Postulación enviada.' };
+}
+
+const slotSettingsSchema = z.object({
+  slotStepMin: z.coerce.number().int().refine((v) => (SLOT_STEPS as readonly number[]).includes(v), 'Elige cada cuánto parten tus horas.'),
+  bufferMin: z.coerce.number().int().min(0).max(MAX_BUFFER_MIN).multipleOf(5),
+});
+
+export async function saveSlotSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { barber } = await requireBarber('/barber/hours');
+  const parsed = slotSettingsSchema.safeParse(formObject(fd));
+  if (!parsed.success) return { error: firstError(parsed.error) };
+  await db.update(barbers).set(parsed.data).where(eq(barbers.id, barber.id));
+  revalidatePath('/barber/hours');
+  return { ok: 'Bloques guardados. Las horas ya reservadas no cambian.' };
 }

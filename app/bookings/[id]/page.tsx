@@ -9,6 +9,7 @@ import { DAY_MS, DEFAULT_POLICY, HOUR_MS } from '@/lib/domain/policy';
 import { fmtDay, fmtTime } from '@/app/_components/format';
 import { ActionForm, Submit } from '@/app/_components/form';
 import { OutcomeBadge } from '@/app/_components/outcome-badge';
+import { PushToggle } from '@/app/_components/push-toggle';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Tu reserva' };
@@ -42,6 +43,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
         </div>
         <div><OutcomeBadge outcome={r.outcome} upcoming={!started} /></div>
       </article>
+
+      {isNew && <PushToggle audience="customer" />}
 
       {b.status === 'booked' && !started && (
         <section className="stack">

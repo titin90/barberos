@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { currentUser } from '@/lib/auth/session';
 import { createBookingAction } from '@/lib/actions/booking';
 import { barberBySlug } from '@/lib/data/barbers';
-import { serviceOf, slotsFor, workingWeekdays } from '@/lib/data/bookings';
+import { serviceOf, slotsFor, upcomingBooking, workingWeekdays } from '@/lib/data/bookings';
 import { addDays, localDate, parseDate, weekdayOf, zonedToUtc } from '@/lib/domain/time';
 import { fmtClp, fmtDay, fmtDuration, fmtShortDay, fmtTime } from '@/app/_components/format';
 import { ActionForm, Submit } from '@/app/_components/form';
@@ -25,6 +25,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   if (!service) notFound();
 
   const user = await currentUser();
+  const current = user ? await upcomingBooking(user.id) : null;
   const today = localDate(new Date());
   const working = await workingWeekdays(barber.id);
   const days = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i));
@@ -33,11 +34,11 @@ export default async function BookPage({ params, searchParams }: Props) {
   let date = dateParam && parseDate(dateParam) && days.includes(dateParam) ? dateParam : null;
   let slots: Date[] = [];
   if (date) {
-    slots = await slotsFor(barber.id, service.durationMin, date);
+    slots = await slotsFor(barber, service.durationMin, date);
   } else {
     for (const d of days) {
       if (!working.has(weekdayOf(d))) continue;
-      slots = await slotsFor(barber.id, service.durationMin, d);
+      slots = await slotsFor(barber, service.durationMin, d);
       if (slots.length > 0) { date = d; break; }
     }
     date ??= today;
@@ -51,9 +52,15 @@ export default async function BookPage({ params, searchParams }: Props) {
         <Link href={`/b/${slug}`} className="small muted">Volver a {barber.displayName}</Link>
         <h1 style={{ fontSize: 'var(--text-xl)' }}>{service.name}</h1>
         <p className="muted">
-          Con {barber.displayName}, {fmtDuration(service.durationMin)}{service.priceClp !== null && `, ${fmtClp(service.priceClp)} en el local`}
+          Con {barber.displayName}, {fmtDuration(service.durationMin)}, {fmtClp(service.priceClp)} en el local
         </p>
       </div>
+
+      {current && (
+        <p className="notice">
+          Ya tienes una hora con {current.barberName}. Puedes tener una reservada a la vez: <Link href={`/bookings/${current.id}`}>ver o cancelar</Link>.
+        </p>
+      )}
 
       <nav className="days" aria-label="Elegir día">
         {days.map((d) => {

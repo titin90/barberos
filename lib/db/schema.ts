@@ -11,14 +11,30 @@ export const users = pgTable('users', {
   createdAt: ts('created_at').notNull().defaultNow(),
 });
 
-export const otpCodes = pgTable('otp_codes', {
+export const loginRequests = pgTable('login_requests', {
   id: uuid('id').primaryKey().defaultRandom(),
-  phoneE164: text('phone_e164').notNull(),
-  codeHash: text('code_hash').notNull(),
-  attempts: integer('attempts').notNull().default(0),
-  expiresAt: ts('expires_at').notNull(),
+  secretHash: text('secret_hash').notNull(),
+  token: text('token').notNull(),
+  phoneE164: text('phone_e164'),
+  verifiedAt: ts('verified_at'),
   consumedAt: ts('consumed_at'),
+  expiresAt: ts('expires_at').notNull(),
   createdAt: ts('created_at').notNull().defaultNow(),
+});
+
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  endpoint: text('endpoint').notNull(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});
+
+export const notificationsSent = pgTable('notifications_sent', {
+  bookingId: uuid('booking_id').notNull(),
+  kind: text('kind', { enum: ['reminder', 'ask_customer', 'ask_barber'] }).notNull(),
+  sentAt: ts('sent_at').notNull().defaultNow(),
 });
 
 export const barbers = pgTable('barbers', {
@@ -31,6 +47,8 @@ export const barbers = pgTable('barbers', {
   address: text('address').notNull().default(''),
   instagram: text('instagram').notNull().default(''),
   published: boolean('published').notNull().default(false),
+  slotStepMin: smallint('slot_step_min').notNull().default(20),
+  bufferMin: smallint('buffer_min').notNull().default(0),
   createdAt: ts('created_at').notNull().defaultNow(),
 });
 
@@ -39,7 +57,7 @@ export const services = pgTable('services', {
   barberId: uuid('barber_id').notNull(),
   name: text('name').notNull(),
   durationMin: integer('duration_min').notNull(),
-  priceClp: integer('price_clp'),
+  priceClp: integer('price_clp').notNull(),
   active: boolean('active').notNull().default(true),
   createdAt: ts('created_at').notNull().defaultNow(),
 });

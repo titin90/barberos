@@ -18,7 +18,7 @@ async function book(customerId: string, start: Date, end: Date) {
 }
 
 beforeEach(async () => {
-  await sql`TRUNCATE reviews, bookings, certification_applications, portfolio_items, time_off, availability_rules, services, barbers, otp_codes, users CASCADE`;
+  await sql`TRUNCATE notifications_sent, push_subscriptions, login_requests, reviews, bookings, certification_applications, portfolio_items, time_off, availability_rules, services, barbers, users CASCADE`;
   const [u, c, o] = await sql<{ id: string }[]>`
     INSERT INTO users (phone_e164, name) VALUES ('+56970000000', 'Barbero'), ('+56980000000', 'Cliente'), ('+56980000001', 'Otro')
     RETURNING id`;
@@ -74,6 +74,24 @@ describe('reseñas', () => {
 describe('datos', () => {
   it('solo celulares chilenos', async () => {
     await expect(sql`INSERT INTO users (phone_e164) VALUES ('+5622123456')`).rejects.toMatchObject({ code: '23514' });
+  });
+
+  it('el precio de un servicio es obligatorio', async () => {
+    await expect(sql`INSERT INTO services (barber_id, name, duration_min) VALUES (${barberId}, 'Corte', 40)`).rejects.toMatchObject({ code: '23502' });
+  });
+
+  it('bloques solo con pasos permitidos', async () => {
+    await expect(sql`UPDATE barbers SET slot_step_min = 7 WHERE id = ${barberId}`).rejects.toMatchObject({ code: '23514' });
+  });
+
+  it('una solicitud de login verificada lleva teléfono', async () => {
+    await expect(sql`INSERT INTO login_requests (secret_hash, token, verified_at, expires_at) VALUES ('x', 'ABC234', now(), now())`).rejects.toMatchObject({ code: '23514' });
+  });
+
+  it('un aviso por reserva y tipo', async () => {
+    const id = await book(customer, at(9), at(9, 40));
+    await sql`INSERT INTO notifications_sent (booking_id, kind) VALUES (${id}, 'reminder')`;
+    await expect(sql`INSERT INTO notifications_sent (booking_id, kind) VALUES (${id}, 'reminder')`).rejects.toMatchObject({ code: '23505' });
   });
 
   it('una sola postulación pendiente por barbero', async () => {
