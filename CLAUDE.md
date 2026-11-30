@@ -15,10 +15,10 @@ Contexto: [docs/idea-1-marketplace.md](docs/idea-1-marketplace.md) (qué y por q
 7. **Horarios en UTC en la base, America/Santiago en pantalla** (`lib/domain/time.ts`).
 8. `/lib/domain` es lógica pura, sin red ni base de datos; cobertura exhaustiva en `tests/domain`.
 9. Minimización de datos (Ley 21.719): el cliente da nombre y teléfono, nada más. En reseñas públicas va solo el primer nombre.
+10. Las migraciones SQL (`drizzle/migrations`) son la fuente de verdad; `lib/db/schema.ts` es su espejo tipado. Solo hacia adelante.
 11. **Costo casi cero al inicio.** El login es por WhatsApp entrante (recibir es gratis; no respondemos) y los avisos son push del navegador. No agregar SMS, correos pagados ni mensajes de WhatsApp salientes sin que Tito lo pida.
 12. **Un cliente, una hora futura a la vez.** Se controla dentro de una transacción que bloquea la fila del usuario.
 13. **El precio del servicio es obligatorio y público.**
-10. Las migraciones SQL (`drizzle/migrations`) son la fuente de verdad; `lib/db/schema.ts` es su espejo tipado. Solo hacia adelante.
 
 ## Idioma
 
