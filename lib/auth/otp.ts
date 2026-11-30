@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { otpCodes, users } from '@/lib/db/schema';
 import { sendCode } from './sender';
@@ -39,14 +39,18 @@ export async function verifyCode(phone: string, code: string): Promise<VerifyRes
     .orderBy(desc(otpCodes.createdAt))
     .limit(1);
   if (!row || row.expiresAt.getTime() < Date.now()) return { ok: false, error: 'expired' };
-  if (row.attempts >= MAX_ATTEMPTS) return { ok: false, error: 'too_many_attempts' };
+  // El intento se descuenta antes de comparar y en una sola sentencia: con peticiones
+  // en paralelo, leer y después incrementar dejaría probar más de MAX_ATTEMPTS códigos.
+  const reserved = await db
+    .update(otpCodes)
+    .set({ attempts: sql`${otpCodes.attempts} + 1` })
+    .where(and(eq(otpCodes.id, row.id), lt(otpCodes.attempts, MAX_ATTEMPTS), isNull(otpCodes.consumedAt)))
+    .returning({ id: otpCodes.id });
+  if (reserved.length === 0) return { ok: false, error: 'too_many_attempts' };
 
   const expected = Buffer.from(row.codeHash, 'hex');
   const given = Buffer.from(hash(phone, code), 'hex');
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-    await db.update(otpCodes).set({ attempts: sql`${otpCodes.attempts} + 1` }).where(eq(otpCodes.id, row.id));
-    return { ok: false, error: 'invalid' };
-  }
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return { ok: false, error: 'invalid' };
 
   // El UPDATE condicionado evita que dos envíos simultáneos del mismo código abran dos sesiones.
   const consumed = await db

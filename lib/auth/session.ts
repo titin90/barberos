@@ -98,7 +98,4 @@ export async function requireAdmin(): Promise<CurrentUser> {
   return user;
 }
 
-/** Solo rutas internas: evita usar ?next= para mandar a la gente a otro sitio. */
-export function safeNext(next: unknown, fallback = '/'): string {
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
-}
+export { safeNext } from '@/lib/domain/redirect';
