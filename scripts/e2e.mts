@@ -21,10 +21,9 @@ function check(cond: unknown, msg: string) {
 }
 
 async function login(page: Page, phone: string, name?: string) {
-  await page.getByRole('button', { name: 'Entrar con WhatsApp' }).click();
-  await page.locator('.login-code strong').waitFor();
+  // Login por celular (sin código): la app entra directo con el teléfono.
   await page.getByLabel('Celular').fill(phone);
-  await page.getByRole('button', { name: 'Simular envío' }).click();
+  await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL((u) => u.pathname !== '/login', { timeout: 15_000 });
   if (page.url().includes('/login/name')) {
     await page.getByLabel('Nombre y apellido').fill(name ?? 'Cliente Nuevo');
